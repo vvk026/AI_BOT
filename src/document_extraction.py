@@ -3,7 +3,7 @@ from typing import Iterable, List
 
 from pydantic import ValidationError
 
-from src.gemini_client import GeminiClient
+from src.groq_client import GroqClient
 from src.schemas import DocumentSummary
 
 
@@ -13,7 +13,7 @@ LOGGER = logging.getLogger(__name__)
 def extract_document_summary(
     document_name: str,
     page_records: Iterable[dict],
-    gemini_client: GeminiClient,
+    groq_client: GroqClient,
 ) -> DocumentSummary:
     text = "\n\n".join(
         f"[Page {record['page_number']}]\n{record['page_content']}"
@@ -41,7 +41,7 @@ Document text:
 {section}
 """
         try:
-            partial_summaries.append(gemini_client.generate_json(prompt))
+            partial_summaries.append(groq_client.generate_json(prompt))
         except RuntimeError as exc:
             raise RuntimeError(f"Could not extract summary for '{document_name}': {exc}") from exc
 
@@ -66,4 +66,4 @@ Document text:
         return DocumentSummary.model_validate(combined)
     except ValidationError as exc:
         LOGGER.error("Pydantic summary validation failed for %s", document_name)
-        raise ValueError(f"Gemini returned an invalid summary for '{document_name}'.") from exc
+        raise ValueError(f"Groq returned an invalid summary for '{document_name}'.") from exc

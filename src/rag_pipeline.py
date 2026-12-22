@@ -4,7 +4,7 @@ from typing import Iterable, Optional
 import numpy as np
 
 from config.settings import RELEVANCE_THRESHOLD
-from src.gemini_client import GeminiClient
+from src.groq_client import GroqClient
 from src.schemas import RetrievedSource
 
 
@@ -13,12 +13,12 @@ class RAGPipeline:
         self,
         vector_store,
         embedding_model,
-        gemini_client: GeminiClient,
+        groq_client: GroqClient,
         threshold: float = RELEVANCE_THRESHOLD,
     ) -> None:
         self.vector_store = vector_store
         self.embedding_model = embedding_model
-        self.gemini_client = gemini_client
+        self.groq_client = groq_client
         self.threshold = threshold
 
     def embed_question(self, question: str) -> np.ndarray:
@@ -76,7 +76,8 @@ class RAGPipeline:
 Answer the question only from the provided context.
 Do not use general knowledge or infer facts not stated in the context.
 If the answer is not supported by the context, say that the documents do not provide enough information.
-Use the exact citation format shown in the context for every factual statement that comes from a source.
+Do not include inline citations or source markers; the interface displays retrieved sources separately.
+Start with the direct answer. Use a short paragraph for simple questions and bullets for multiple facts.
 Keep the answer concise and professional.
 
 Question:
@@ -86,7 +87,7 @@ Context:
 {context_text}
 """
         try:
-            answer = self.gemini_client.generate_text(prompt)
+            answer = self.groq_client.generate_text(prompt)
         except RuntimeError as exc:
             latency = time.perf_counter() - started
             return {

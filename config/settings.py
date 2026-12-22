@@ -26,8 +26,8 @@ def get_secret(name: str, default: Optional[str] = None) -> Optional[str]:
     return os.getenv(name, default)
 
 
-GEMINI_API_KEY = get_secret("GEMINI_API_KEY")
-GEMINI_MODEL = get_secret("GEMINI_MODEL", "gemini-3.8-flash") or "gemini-3.8-flash"
+GROK_API_KEY = get_secret("GROK_API_KEY")
+GROK_MODEL = get_secret("GROK_MODEL", "openai/gpt-oss-120b") or "openai/gpt-oss-120b"
 CHUNK_SIZE = int(get_secret("CHUNK_SIZE", "2800") or "2800")
 CHUNK_OVERLAP = int(get_secret("CHUNK_OVERLAP", "400") or "400")
 RETRIEVAL_TOP_K = int(get_secret("RETRIEVAL_TOP_K", "4") or "4")

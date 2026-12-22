@@ -1,12 +1,12 @@
 # Enterprise Document Intelligence Dashboard
 
-A simple Streamlit application that reads PDFs, searches their text, and answers questions using Gemini.
+A simple Streamlit application that reads PDFs, searches their text, and answers questions using Groq-hosted models.
 
 ## Features
 
 - Upload PDFs or use the three bundled sample PDFs
 - Search PDF content with local embeddings and FAISS
-- Answer questions with Gemini
+- Answer questions with Groq
 - Show page and chunk citations
 - Extract structured document summaries
 - Run five retrieval tests
@@ -22,15 +22,15 @@ flowchart LR
     QUESTION[User question] --> EMBQ[Question embedding]
     EMBQ --> FAISS
     FAISS --> CONTEXT[Top relevant chunks]
-    CONTEXT --> GEMINI[Gemini API]
-    GEMINI --> ANSWER[Grounded answer + citations]
+    CONTEXT --> GROQ[Groq API]
+    GROQ --> ANSWER[Grounded answer + citations]
 ```
 
 ## Technology Stack
 
 - Python 3.11+
 - Streamlit
-- Google `google-genai` SDK
+- OpenAI Python SDK, configured for Groq's API
 - Sentence Transformers
 - FAISS CPU
 - PyMuPDF
@@ -62,24 +62,24 @@ python -m venv .venv
 python -m pip install -r requirements.txt
 ```
 
-## Gemini Configuration
+## Groq Configuration
 
 Copy `.env.example` to `.env` and set a valid key:
 
 ```text
-GEMINI_API_KEY=your_api_key_here
-GEMINI_MODEL=gemini-3.8-flash
+GROK_API_KEY=your_groq_api_key_here
+GROK_MODEL=openai/gpt-oss-120b
 ```
 
-The default model follows the project assignment. If Gemini reports that it is unavailable, set `GEMINI_MODEL` to a currently supported Gemini model from Google AI Studio.
+`GROK_MODEL` is set to `openai/gpt-oss-120b`, a model ID used by Groq. The application sends chat-completion requests to `https://api.groq.com/openai/v1`.
 
-The key is read from `GEMINI_API_KEY` or Streamlit Secrets. It is never written to chat responses or logs.
+The key is read from `GROK_API_KEY` or Streamlit Secrets. It is never written to chat responses or logs.
 
 For Streamlit Community Cloud, add:
 
 ```toml
-GEMINI_API_KEY = "..."
-GEMINI_MODEL = "your-supported-model"
+GROK_API_KEY = "..."
+GROK_MODEL = "openai/gpt-oss-120b"
 ```
 
 under **Advanced settings → Secrets**.
@@ -108,12 +108,12 @@ Open the URL printed in the terminal, normally `http://localhost:8501`.
 3. Chunks and questions use normalized local `all-MiniLM-L6-v2` embeddings.
 4. FAISS `IndexFlatIP` retrieves the top four chunks.
 5. Results below the cosine relevance threshold are treated as insufficient context.
-6. Gemini receives only the retrieved context and must cite retrieved sources.
+6. Groq receives only the retrieved context and must cite retrieved sources.
 7. Unsupported questions are refused.
 
 ## Structured Extraction
 
-The Gemini response is parsed as JSON and validated with Pydantic `DocumentSummary`. Long documents are processed in sections, with topics, actions, obligations, and risk fields combined into one final summary.
+The Groq response is parsed as JSON and validated with Pydantic `DocumentSummary`. Long documents are processed in sections, with topics, actions, obligations, and risk fields combined into one final summary.
 
 ## Evaluation
 
@@ -127,7 +127,7 @@ The mini evaluation sends five predefined questions through the actual FAISS ret
 pytest -q
 ```
 
-Tests cover extraction, empty PDFs, chunk metadata, Pydantic validation, and vector retrieval. They do not require a paid Gemini call.
+Tests cover extraction, empty PDFs, chunk metadata, Pydantic validation, and vector retrieval. They do not require a paid Groq call.
 
 ## Deployment to Streamlit Community Cloud
 
@@ -135,7 +135,7 @@ Tests cover extraction, empty PDFs, chunk metadata, Pydantic validation, and vec
 2. Open [share.streamlit.io](https://share.streamlit.io/) and choose **New app**.
 3. Select the repository and set the main file to `enterprise-document-intelligence/app.py`.
 4. Set Python to 3.11.
-5. Add `GEMINI_API_KEY` and `GEMINI_MODEL` in Secrets.
+5. Add `GROK_API_KEY` and `GROK_MODEL` in Secrets.
 6. Deploy.
 
 The bundled PDFs allow the index to rebuild after each restart.
@@ -145,7 +145,7 @@ The bundled PDFs allow the index to rebuild after each restart.
 - Never commit `.env` or `.streamlit/secrets.toml`.
 - API keys are excluded by `.gitignore`.
 - Uploaded files are restricted to PDF and a 20 MB size limit.
-- Gemini initialization and API errors are reported without exposing credentials.
+- Groq initialization and API errors are reported without exposing credentials.
 
 ## Example Screenshots
 
