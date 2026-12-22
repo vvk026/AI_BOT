@@ -133,7 +133,7 @@ Tests cover extraction, empty PDFs, chunk metadata, Pydantic validation, and vec
 
 1. Push this project to a public or private GitHub repository.
 2. Open [share.streamlit.io](https://share.streamlit.io/) and choose **New app**.
-3. Select the repository and set the main file to `enterprise-document-intelligence/app.py`.
+3. Select `vvk026/AI_BOT`, branch `main`, and main file `app.py`.
 4. Set Python to 3.11.
 5. Add `GROK_API_KEY` and `GROK_MODEL` in Secrets.
 6. Deploy.
